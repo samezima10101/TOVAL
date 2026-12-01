@@ -10,6 +10,7 @@ import {
 } from "react";
 import { AppState as NativeAppState } from "react-native";
 import { DEBUG_ENABLED } from "@/src/config/environment";
+import { posthog } from "@/src/config/posthog";
 
 import {
   DEFAULT_BGM_VOLUME,
@@ -146,6 +147,33 @@ function makeSessionId(): string {
 function assertPlannedSeconds(value: number): asserts value is number {
   if (!Number.isInteger(value) || value < 0 || value > MAX_PLANNED_SECONDS) {
     throw new RangeError("タイマーは0分から23時間55分まで設定できます。");
+  }
+}
+
+function captureEvent(
+  event: string,
+  properties?: Record<string, string | number | boolean | null>,
+) {
+  try {
+    posthog?.capture(event, properties);
+  } catch {
+    // Analytics must never interrupt a successful local user action.
+  }
+}
+
+function captureLifecycleLog(
+  level: "info" | "error",
+  message: string,
+  attributes: Record<string, string | number | boolean>,
+) {
+  try {
+    if (level === "error") {
+      posthog?.logger.error(message, attributes);
+    } else {
+      posthog?.logger.info(message, attributes);
+    }
+  } catch {
+    // Log capture must never interrupt application startup or recovery.
   }
 }
 
@@ -311,6 +339,10 @@ export function AppStateProvider({
       setStatus("ready");
       timerSaveBlockedRef.current = false;
       setTimerSaveError(null);
+      captureLifecycleLog("info", "app_state_hydrated", {
+        storage: "local",
+        restored_timer_was_paused: loaded !== persisted,
+      });
       void applyTimerEligibility({ changedAt: Date.now() }).catch(
         () => undefined,
       );
@@ -319,6 +351,10 @@ export function AppStateProvider({
         error instanceof Error ? error : new Error(String(error));
       setHydrationError(normalized);
       setStatus("error");
+      captureLifecycleLog("error", "app_state_hydration_failed", {
+        error_type: normalized.name,
+        storage: "local",
+      });
     }
   }, [applyTimerEligibility, repository]);
 
@@ -361,6 +397,7 @@ export function AppStateProvider({
         const current = requireState();
         const nextState = { ...current, taskName: normalized };
         await saveAndCommit(nextState);
+        captureEvent("task_name_saved");
       }),
     [enqueue, requireState, saveAndCommit],
   );
@@ -459,6 +496,7 @@ export function AppStateProvider({
     (logId: string, diary: string) =>
       enqueue(async () => {
         await saveAndCommit(editDiary(requireState(), logId, diary));
+        captureEvent("diary_updated");
       }),
     [enqueue, requireState, saveAndCommit],
   );
@@ -468,7 +506,13 @@ export function AppStateProvider({
       enqueue(async () => {
         const current = requireState();
         const next = selectStoryRoute(current, episodeId, routeId, catalog);
-        if (next !== current) await saveAndCommit(next);
+        if (next !== current) {
+          await saveAndCommit(next);
+          captureEvent("story_route_selected", {
+            episode_id: episodeId,
+            route_id: routeId,
+          });
+        }
       }),
     [catalog, enqueue, requireState, saveAndCommit],
   );
@@ -478,7 +522,13 @@ export function AppStateProvider({
       enqueue(async () => {
         const current = requireState();
         const next = purchaseStoryRoute(current, episodeId, routeId, catalog);
-        if (next !== current) await saveAndCommit(next);
+        if (next !== current) {
+          await saveAndCommit(next);
+          captureEvent("story_route_unlocked", {
+            episode_id: episodeId,
+            route_id: routeId,
+          });
+        }
       }),
     [catalog, enqueue, requireState, saveAndCommit],
   );
@@ -488,7 +538,12 @@ export function AppStateProvider({
       enqueue(async () => {
         const current = requireState();
         const next = purchaseSideStory(current, conversationId);
-        if (next !== current) await saveAndCommit(next);
+        if (next !== current) {
+          await saveAndCommit(next);
+          captureEvent("side_story_unlocked", {
+            conversation_id: conversationId,
+          });
+        }
       }),
     [enqueue, requireState, saveAndCommit],
   );
@@ -545,6 +600,9 @@ export function AppStateProvider({
         };
         const nextState = { ...current, activeTimer };
         await saveAndCommit(nextState);
+        captureEvent("timer_started", {
+          planned_seconds: plannedSeconds,
+        });
         return activeTimer;
       });
     },
@@ -564,6 +622,9 @@ export function AppStateProvider({
         }
 
         await saveAndCommit(outcome.state);
+        captureEvent("timer_cancelled", {
+          planned_seconds: current.activeTimer.plannedSeconds,
+        });
         return true;
       }),
     [enqueue, requireState, saveAndCommit],
@@ -582,6 +643,10 @@ export function AppStateProvider({
         }
 
         await saveAndCommit(outcome.state);
+        captureEvent("timer_completed", {
+          planned_seconds: current.activeTimer?.plannedSeconds ?? null,
+          unlocked_episode_id: outcome.unlockedEpisode ?? null,
+        });
         return outcome;
       }),
     [catalog, enqueue, requireState, saveAndCommit],

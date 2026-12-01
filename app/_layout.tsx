@@ -1,11 +1,13 @@
 import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { PostHogProvider } from "posthog-react-native";
 
 import AppFontLoader from "@/src/components/common/AppFontLoader";
 import AppFrame from "@/src/components/common/AppFrame";
 import AppStartupGate from "@/src/components/common/AppStartupGate";
 import { getScreenBgm } from "@/src/config/audioSettings";
+import { posthog } from "@/src/config/posthog";
 import useScreenBgm from "@/src/hooks/useScreenBgm";
 import { AppStateProvider, useAppState } from "@/src/state/AppStateProvider";
 import { ReminderNotificationProvider } from "@/src/state/ReminderNotificationProvider";
@@ -48,18 +50,22 @@ function AppShell() {
     bgmVolume,
   );
 
+  const content = (
+    <TutorialProvider>
+      <Stack
+        screenOptions={{ headerShown: false }}
+        screenLayout={({ children }) => (
+          <AppFrame bgmError={bgm.error} onRetryBgm={bgm.retry}>
+            {children}
+          </AppFrame>
+        )}
+      />
+    </TutorialProvider>
+  );
+
   return (
     <AppStartupGate>
-      <TutorialProvider>
-        <Stack
-          screenOptions={{ headerShown: false }}
-          screenLayout={({ children }) => (
-            <AppFrame bgmError={bgm.error} onRetryBgm={bgm.retry}>
-              {children}
-            </AppFrame>
-          )}
-        />
-      </TutorialProvider>
+      {posthog ? <PostHogProvider client={posthog}>{content}</PostHogProvider> : content}
     </AppStartupGate>
   );
 }

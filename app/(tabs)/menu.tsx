@@ -25,6 +25,7 @@ import UserSettings, {
   useUserSettings,
 } from "@/src/components/menu/UserSettings";
 import { Fonts } from "@/src/constants/theme";
+import { posthog } from "@/src/config/posthog";
 import useGuardedPush from "@/src/hooks/useGuardedPush";
 import useInputReveal from "@/src/hooks/useInputReveal";
 import { useTutorial } from "@/src/tutorial/TutorialContext";
@@ -48,6 +49,14 @@ export default function MenuScreen() {
     getInput: userSettings.getInput,
     topInset: top + 76 + 8,
   });
+  const handleTutorialReplay = () => {
+    try {
+      posthog?.capture("tutorial_started");
+    } catch {
+      // Analytics must never interrupt starting the tutorial.
+    }
+    replay();
+  };
 
   if (!userSettings.values) return null;
 
@@ -110,7 +119,7 @@ export default function MenuScreen() {
           <PrimaryButton
             title="チュートリアルを始める"
             accessibilityLabel="チュートリアルを始める"
-            onPress={replay}
+            onPress={handleTutorialReplay}
           />
         </SettingsCard>
       </ScrollView>
