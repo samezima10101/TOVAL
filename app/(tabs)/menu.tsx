@@ -15,6 +15,7 @@ import { useKeyboardEditor } from "@/src/components/common/KeyboardEditor";
 import PrimaryButton from "@/src/components/common/PrimaryButton";
 import ScreenBackground from "@/src/components/common/ScreenBackground";
 import DefaultTimerSettings from "@/src/components/menu/DefaultTimerSettings";
+import ExternalLinkSettings from "@/src/components/menu/ExternalLinkSettings";
 import NotificationSettings from "@/src/components/menu/NotificationSettings";
 import {
   SettingsCard,
@@ -113,6 +114,14 @@ export default function MenuScreen() {
             onPress={replay}
           />
         </SettingsCard>
+        <ExternalLinkSettings
+          title="プライバシーポリシー"
+          url="https://sleguas.com/pages/privacy"
+        />
+        <ExternalLinkSettings
+          title="お問い合わせ"
+          url="https://sleguas.com/pages/contact"
+        />
       </ScrollView>
       <UserSettingsToolbar editor={userSettings} bottom={toolbarBottom} />
     </View>
