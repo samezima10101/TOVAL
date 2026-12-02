@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View, type TextProps } from "react-native";
+import { StyleSheet, Text, View, type TextProps, type StyleProp, type ViewStyle } from "react-native";
 
 import FileTextboxBackground from "@/src/components/common/FileTextboxBackground";
 import { Fonts } from "@/src/constants/theme";
@@ -17,21 +17,12 @@ export function SettingsGroup({ title, children }: { title: string; children: Re
   );
 }
 
-export function SettingsItem({ children }: { children: ReactNode }) {
-  return <View style={styles.item}>{children}</View>;
+export function SettingsItem({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.item, style]}>{children}</View>;
 }
 
 export function SettingsDivider() {
   return <View style={styles.divider} />;
-}
-
-export function SettingsCard({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.panel}>
-      <FileTextboxBackground shape="rectangle" />
-      {children}
-    </View>
-  );
 }
 
 export function SettingsTitle({ style, ...props }: TextProps) {
@@ -82,11 +73,4 @@ const styles = StyleSheet.create({
   groupPanel: { position: "relative" },
   item: { minHeight: 56, paddingHorizontal: 16, paddingVertical: 6, gap: 2 },
   divider: { height: StyleSheet.hairlineWidth, marginHorizontal: 16, backgroundColor: "rgba(185,205,233,0.22)" },
-  panel: {
-    position: "relative",
-    gap: 12,
-    paddingHorizontal: 25,
-    paddingTop: 20,
-    paddingBottom: 20,
-  },
 });
