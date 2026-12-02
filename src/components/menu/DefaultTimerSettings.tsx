@@ -1,7 +1,7 @@
 import { StyleSheet, Text } from "react-native";
 
 import NativeTimeSetting from "@/src/components/menu/NativeTimeSetting";
-import { SettingsCard, SettingsRow } from "@/src/components/menu/SettingsLayout";
+import { SettingsItem, SettingsRow } from "@/src/components/menu/SettingsLayout";
 import { Fonts } from "@/src/constants/theme";
 import { useAppState } from "@/src/state/AppStateProvider";
 
@@ -11,7 +11,7 @@ export default function DefaultTimerSettings() {
   if (!state) return null;
 
   return (
-    <SettingsCard>
+    <SettingsItem>
       <SettingsRow title="デフォルト時間">
         <NativeTimeSetting
           kind="duration"
@@ -20,17 +20,18 @@ export default function DefaultTimerSettings() {
         />
       </SettingsRow>
       <Text style={styles.description}>
-        ホームのタイマー設定を開いたときの初期値です。
+        タイマー設定を開いたときの初期値
       </Text>
-    </SettingsCard>
+    </SettingsItem>
   );
 }
 
 const styles = StyleSheet.create({
   description: {
-    color: "#E0E3EE",
+    color: "#BDCCE4",
     fontFamily: Fonts.regular,
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingBottom: 4,
   },
 });

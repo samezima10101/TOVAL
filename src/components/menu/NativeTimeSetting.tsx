@@ -205,7 +205,7 @@ export default function NativeTimeSetting({
 }
 
 const styles = StyleSheet.create({
-  value: { color: "#FFFFFF", fontFamily: Fonts.medium, fontSize: 18 },
+  value: { color: "#E1EAF9", fontFamily: Fonts.medium, fontSize: 16, fontVariant: ["tabular-nums"] },
   status: { color: "#E0E3EE", fontFamily: Fonts.regular, fontSize: 12 },
   action: { justifyContent: "center", minHeight: 44, paddingVertical: 10 },
   editText: {
@@ -219,9 +219,9 @@ const styles = StyleSheet.create({
   timeButton: {
     minHeight: 44,
     justifyContent: "center",
-    paddingHorizontal: 10,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    backgroundColor: "rgba(185,205,233,0.1)",
+    borderRadius: 4,
   },
   timeOverlay: {
     flex: 1,

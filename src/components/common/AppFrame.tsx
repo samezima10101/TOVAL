@@ -1,15 +1,15 @@
 import { Image as ExpoImage } from "expo-image";
 import { usePathname } from "expo-router";
 import React from "react";
-import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import HeaderAudioMenu from "@/src/components/common/HeaderAudioMenu";
 import PrimaryButton from "@/src/components/common/PrimaryButton";
 import { Colors, Fonts } from "@/src/constants/theme";
 import { useAppState } from "@/src/state/AppStateProvider";
-import TutorialOverlay from "@/src/tutorial/TutorialOverlay";
 import { useTutorialTarget } from "@/src/tutorial/TutorialContext";
+import TutorialOverlay from "@/src/tutorial/TutorialOverlay";
 
 export default function AppFrame({
   children,
@@ -98,17 +98,6 @@ export default function AppFrame({
           <PrimaryButton title="BGMを再試行" onPress={onRetryBgm} />
         </View>
       ) : null}
-
-      <SafeAreaView edges={["bottom"]} style={styles.safeAreaBottom}>
-        <View style={styles.footer}>
-          <Image
-            source={require("@/assets/images/logo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-            accessibilityLabel="TOVALロゴ"
-          />
-        </View>
-      </SafeAreaView>
       <TutorialOverlay surface="screen" />
     </View>
   );
@@ -117,7 +106,14 @@ export default function AppFrame({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   // Below the header panel, above the screen, tab bar, and footer.
-  audioMenuBackdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 2 },
+  audioMenuBackdrop: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 2,
+  },
   headerOverlay: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 3 },
   header: {
     height: 76,
@@ -156,22 +152,6 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 8,
     zIndex: 1,
-  },
-  safeAreaBottom: {
-    backgroundColor: Colors.surface,
-    zIndex: 1,
-  },
-
-  footer: {
-    alignItems: "center",
-    borderTopColor: Colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    justifyContent: "center",
-    height: 60,
-  },
-  logo: {
-    height: 25,
-    opacity: 0.5,
   },
   statusDetail: {
     fontFamily: Fonts.regular,

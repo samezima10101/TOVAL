@@ -1,5 +1,5 @@
 export const APP_SCHEMA_VERSION = 1;
-export const MAX_TASK_NAME_LENGTH = 80;
+export const MAX_TASK_NAME_LENGTH = 20;
 export const MAX_DIARY_LENGTH = 1000;
 export const MAX_PLANNED_SECONDS = (23 * 60 + 55) * 60;
 
