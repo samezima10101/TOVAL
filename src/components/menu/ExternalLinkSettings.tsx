@@ -2,8 +2,7 @@ import * as Linking from "expo-linking";
 import { useRef, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 
-import PrimaryButton from "@/src/components/common/PrimaryButton";
-import { SettingsCard, SettingsTitle } from "@/src/components/menu/SettingsLayout";
+import SettingsAction from "@/src/components/menu/SettingsAction";
 import { Fonts } from "@/src/constants/theme";
 
 export default function ExternalLinkSettings({
@@ -33,30 +32,22 @@ export default function ExternalLinkSettings({
   };
 
   return (
-    <SettingsCard>
-      <SettingsTitle>{title}</SettingsTitle>
-      <Text style={styles.description}>外部ブラウザで開きます。</Text>
-      <PrimaryButton
-        title="ページを開く"
+    <>
+      <SettingsAction
+        title={title}
         accessibilityLabel={`${title}を外部ブラウザで開く`}
         onPress={() => void openPage()}
-        loading={isOpening}
+        busy={isOpening}
       />
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
-    </SettingsCard>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  description: {
-    color: "#E0E3EE",
-    fontFamily: Fonts.regular,
-    fontSize: 14,
-    lineHeight: 22,
-  },
-  error: { color: "#FFE0E7", fontFamily: Fonts.regular, fontSize: 13 },
+  error: { color: "#FFE0E7", fontFamily: Fonts.regular, fontSize: 13, marginHorizontal: 16, marginBottom: 10 },
 });

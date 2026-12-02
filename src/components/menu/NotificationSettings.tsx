@@ -3,7 +3,10 @@ import { Linking, StyleSheet, Text } from "react-native";
 
 import PrimaryButton from "@/src/components/common/PrimaryButton";
 import NativeTimeSetting from "@/src/components/menu/NativeTimeSetting";
-import { SettingsCard, SettingsRow } from "@/src/components/menu/SettingsLayout";
+import {
+  SettingsItem,
+  SettingsRow,
+} from "@/src/components/menu/SettingsLayout";
 import { Fonts } from "@/src/constants/theme";
 import { useAppState } from "@/src/state/AppStateProvider";
 import { useReminderNotifications } from "@/src/state/ReminderNotificationProvider";
@@ -45,7 +48,7 @@ export default function NotificationSettings() {
   if (!state) return null;
 
   return (
-    <SettingsCard>
+    <SettingsItem>
       <SettingsRow title="通知設定">
         <NativeTimeSetting
           kind="notification"
@@ -62,16 +65,16 @@ export default function NotificationSettings() {
         {status === "paused"
           ? "テストデータ使用中は通知予約を変更しません。通常データへ戻ると同期します。"
           : status === "loading"
-          ? "通知を設定しています…"
-          : status === "scheduled"
-            ? "お知らせを設定しました。"
-            : status === "denied"
-              ? "通知が許可されていません。端末の設定から通知を許可してください。"
-              : status === "permission-required"
-                ? "お知らせを受け取るには、通知を許可してください。"
-                : status === "unsupported"
-                  ? "この環境では通知を利用できません。iPhoneでご利用ください。"
-                  : "通知を設定できませんでした。"}
+            ? "通知を設定しています…"
+            : status === "scheduled"
+              ? ""
+              : status === "denied"
+                ? "通知が許可されていません。端末の設定から通知を許可してください。"
+                : status === "permission-required"
+                  ? "お知らせを受け取るには、通知を許可してください。"
+                  : status === "unsupported"
+                    ? "この環境では通知を利用できません。iPhoneでご利用ください。"
+                    : "通知を設定できませんでした。"}
       </Text>
       {notificationError || actionError ? (
         <Text style={styles.error} accessibilityRole="alert">
@@ -88,23 +91,22 @@ export default function NotificationSettings() {
       {status === "permission-required" || status === "error" ? (
         <PrimaryButton
           title={
-            status === "permission-required"
-              ? "通知を許可"
-              : "通知設定を再試行"
+            status === "permission-required" ? "通知を許可" : "通知設定を再試行"
           }
           onPress={() => void retryNotifications()}
         />
       ) : null}
-    </SettingsCard>
+    </SettingsItem>
   );
 }
 
 const styles = StyleSheet.create({
   description: {
-    color: "#E0E3EE",
+    color: "#BDCCE4",
     fontFamily: Fonts.regular,
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingBottom: 4,
   },
   error: { color: "#FFE0E7", fontFamily: Fonts.regular, fontSize: 13 },
 });

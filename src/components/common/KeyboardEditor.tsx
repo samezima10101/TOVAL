@@ -11,9 +11,10 @@ export const KEYBOARD_EDITOR_TOOLBAR_HEIGHT = 48;
 
 /** Reserve keyboard/toolbar space. For a nested screen, subtract the distance
  * from its bottom to the window bottom (for example an app footer). */
-export function useKeyboardEditor({ bottomOffset = 0, minBottom = 0 }: {
+export function useKeyboardEditor({ bottomOffset = 0, minBottom = 0, toolbarHeight = KEYBOARD_EDITOR_TOOLBAR_HEIGHT }: {
   bottomOffset?: number;
   minBottom?: number;
+  toolbarHeight?: number;
 } = {}) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -35,7 +36,7 @@ export function useKeyboardEditor({ bottomOffset = 0, minBottom = 0 }: {
     : Math.max(minBottom, insets.bottom - bottomOffset);
   return {
     toolbarBottom,
-    contentBottomInset: toolbarBottom + KEYBOARD_EDITOR_TOOLBAR_HEIGHT + 12,
+    contentBottomInset: toolbarBottom + toolbarHeight + 12,
   };
 }
 

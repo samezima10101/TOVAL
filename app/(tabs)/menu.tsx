@@ -12,17 +12,16 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useKeyboardEditor } from "@/src/components/common/KeyboardEditor";
-import PrimaryButton from "@/src/components/common/PrimaryButton";
 import ScreenBackground from "@/src/components/common/ScreenBackground";
 import DefaultTimerSettings from "@/src/components/menu/DefaultTimerSettings";
 import ExternalLinkSettings from "@/src/components/menu/ExternalLinkSettings";
 import NotificationSettings from "@/src/components/menu/NotificationSettings";
+import SettingsAction from "@/src/components/menu/SettingsAction";
 import {
-  SettingsCard,
-  SettingsTitle,
+  SettingsDivider,
+  SettingsGroup,
 } from "@/src/components/menu/SettingsLayout";
 import UserSettings, {
-  UserSettingsToolbar,
   useUserSettings,
 } from "@/src/components/menu/UserSettings";
 import { Fonts } from "@/src/constants/theme";
@@ -40,9 +39,9 @@ export default function MenuScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [bottomOffset, setBottomOffset] = useState(0);
   const userSettings = useUserSettings();
-  const { toolbarBottom, contentBottomInset } = useKeyboardEditor({
+  const { contentBottomInset } = useKeyboardEditor({
     bottomOffset,
-    minBottom: tabBarHeight,
+    toolbarHeight: 0,
   });
   const { revealInput, onScroll } = useInputReveal({
     scrollRef,
@@ -74,66 +73,78 @@ export default function MenuScreen() {
         onContentSizeChange={revealInput}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="never"
+        keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets={false}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: top + 76 + 20, paddingBottom: tabBarHeight + 20 },
+          { paddingTop: top + 76 + 12, paddingBottom: tabBarHeight + 20 },
         ]}
         contentInsetAdjustmentBehavior="never"
         scrollIndicatorInsets={{ top: top + 76, bottom: tabBarHeight }}
       >
-        <Text style={styles.title} accessibilityRole="header">
-          メニュー
-        </Text>
+        <View style={styles.heading}>
+          <Text style={styles.title} accessibilityRole="header">
+            メニュー
+          </Text>
+        </View>
         {/* DEBUG_CENTER: only development and explicitly internal builds. */}
         {__DEV__ || process.env.EXPO_PUBLIC_APP_ENV === "internal" ? (
-          <SettingsCard>
-            <SettingsTitle>デバッグ</SettingsTitle>
-            <Text style={styles.tutorialDescription}>
-              会話の確認・短縮タイマー・テストデータの操作をまとめて行えます。
-            </Text>
-            <PrimaryButton
+          <SettingsGroup title="開発用">
+            <SettingsAction
               title="デバッグ画面"
               onPress={() => push("/debug")}
             />
-          </SettingsCard>
+          </SettingsGroup>
         ) : null}
-
-        <UserSettings editor={userSettings} onRevealInput={revealInput} />
-        <DefaultTimerSettings />
-        <NotificationSettings />
-        <SettingsCard>
-          <SettingsTitle>チュートリアル</SettingsTitle>
-          <Text style={styles.tutorialDescription}>
-            名前・タスクの入力から、タイマーの使い方を確認できます。入力した名前・タスクは設定に保存されます。練習ではNT・記録は増えません。
-          </Text>
-          <PrimaryButton
-            title="チュートリアルを始める"
-            accessibilityLabel="チュートリアルを始める"
-            onPress={replay}
-          />
-        </SettingsCard>
-        <ExternalLinkSettings
-          title="プライバシーポリシー"
-          url="https://sleguas.com/pages/privacy"
-        />
-        <ExternalLinkSettings
-          title="お問い合わせ"
-          url="https://sleguas.com/pages/contact"
-        />
+        <SettingsGroup title="基本設定">
+          <UserSettings editor={userSettings} onRevealInput={revealInput} />
+          <SettingsDivider />
+          <DefaultTimerSettings />
+        </SettingsGroup>
+        <SettingsGroup title="お知らせ">
+          <NotificationSettings />
+        </SettingsGroup>
+        <View style={styles.support}>
+          <SettingsGroup title="サポート">
+            <SettingsAction
+              title="チュートリアル"
+              accessibilityLabel="チュートリアルを始める"
+              onPress={replay}
+            />
+            <SettingsDivider />
+            <ExternalLinkSettings
+              title="プライバシーポリシー"
+              url="https://sleguas.com/pages/privacy"
+            />
+            <SettingsDivider />
+            <ExternalLinkSettings
+              title="お問い合わせ"
+              url="https://sleguas.com/pages/contact"
+            />
+          </SettingsGroup>
+        </View>
       </ScrollView>
-      <UserSettingsToolbar editor={userSettings} bottom={toolbarBottom} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: 24 },
+  content: { paddingHorizontal: 16, gap: 20 },
+  heading: { gap: 2, paddingHorizontal: 4 },
+  eyebrow: {
+    color: "#B9CDE9",
+    fontFamily: Fonts.pixel,
+    fontSize: 11,
+    letterSpacing: 2,
+  },
+  support: { gap: 8 },
   tutorialDescription: {
-    color: "#FFFFFF",
+    color: "#BDCCE4",
     fontFamily: Fonts.regular,
-    lineHeight: 22,
+    fontSize: 11,
+    lineHeight: 17,
+    paddingHorizontal: 4,
   },
   title: { color: "#FFFFFF", fontFamily: Fonts.bold, fontSize: 24 },
 });
